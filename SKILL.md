@@ -1,7 +1,7 @@
 ---
 name: quad-cortex-preset-agent
 description: Designs a complete, copy-ready Quad Cortex (Neural DSP) guitar or bass preset recipe from a natural-language tone request. Researches the real rig behind an artist, song, era, or described sound (amps, cabs, pedals, signal chain, plus the player's pickups and tuning), maps it to the Quad Cortex's actual amp/cab/drive/effect models, factory captures, and plugin devices, and outputs a structured recipe — signal-chain order, block-by-block parameters, scenes, stomp assignments, captures needed, and sources. Use whenever the user wants a Quad Cortex or QC preset, patch, or tone; describes a guitar or bass sound to dial in (e.g. "Meteora-era Linkin Park rhythm", "Gilmour ambient lead", "modern metal rhythm in drop C"); or asks how to recreate an artist's sound on the Quad Cortex.
-allowed-tools: Read, Grep, Glob, WebSearch, WebFetch
+allowed-tools: Read, Grep, Glob, WebSearch, WebFetch, Bash
 ---
 
 # Quad Cortex Preset Design Agent
@@ -23,6 +23,7 @@ Reference basis: **CorOS 4.0.0** (see `references/qc-manual/SOURCE.md`).
 | `references/tone-design.md` | Gain staging, role-based EQ, chain order, the cab on/off decision, scene/stomp conventions, DSP budget. |
 | `references/qc-ui-routing.md` | The QC interface + routing model: the 4×8 grid, splitter/mixer row pairing (R1↔2, R3↔4), I/O options, footswitch modes, common topologies. Use for routing + the §1 grid map. |
 | `references/output-format.md` | Full output spec (rules per element + formatting), the §1 grid-map notation, and a worked example. |
+| `references/recipe-schema.md` | The recipe JSON contract — the agent builds this, validates it with `scripts/validate_recipe.py`, then renders the markdown from it. |
 | `references/qc-manual/qc-manual.md` | Official manual. **Grep** for routing/grid rules, scenes, stomp/footswitch behavior, captures, block behavior. The source of record. |
 
 **Grounding rule:** every model name, capture, block, and parameter in a recipe must exist in
@@ -40,7 +41,8 @@ Copy this checklist into your working notes and track it:
 - [ ] 3. Map gear → QC models (grep the catalog)
 - [ ] 4. Ground in manual + block schemas
 - [ ] 5. Design the chain + parameters
-- [ ] 6. Emit the §6 recipe
+- [ ] 5b. Serialize to JSON + validate (fix until clean)
+- [ ] 6. Render the §6 recipe
 - [ ] 7. State uncertainty honestly
 ```
 
@@ -89,11 +91,20 @@ stomp assignments. Mind the **DSP budget** — flag heavy/dual-amp presets and o
 fallback (see tone-design.md). Set headline parameters per block with a confidence mark. Build everything from
 an Init/empty preset (list only changes from default).
 
-### 6. Emit the §6 recipe
-Output the recipe in the canonical template below — **fill every section in order; never drop a
-heading (use an "N/A" line); render the §1 Grid Map (4×8); `Parameter = value` with units; H/M/L
-per block.** See `references/output-format.md` for the grid-map notation, per-element rules,
-formatting conventions, and a worked example.
+### 5b. Serialize to JSON + validate
+Build the recipe as JSON per `references/recipe-schema.md` and write it to `recipes/<slug>.json`
+(create `recipes/` if needed). From the skill directory, run it with the bundled venv (PyYAML is
+there): `.venv/bin/python scripts/validate_recipe.py recipes/<slug>.json` — it checks
+model/capture names, parameter names, plugin ownership, grid legality, and scenes/stomps against
+the data files. **Fix any ❌ errors and re-run until it passes** (⚠ warnings are fine —
+they flag M/L-confidence values to verify). Never present a recipe that hasn't validated.
+
+### 6. Render the §6 recipe (from the validated JSON)
+Render the markdown **from the validated JSON** — the §1 Grid Map (4×8) and the §2 table both
+derive from `blocks[]`, so they can't disagree. **Fill every section in order; never drop a heading
+(use an "N/A" line); `Parameter = value` with units; H/M/L per block.** Save it as
+`recipes/<slug>.md`. See `references/output-format.md` for the grid-map notation, per-element
+rules, and a worked example.
 
 ### 7. State uncertainty honestly
 Mark inferred choices M/L. Put substitutions, thin-research notes, and "tune by ear" guidance in

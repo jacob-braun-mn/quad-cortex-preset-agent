@@ -2,3 +2,6 @@
 __pycache__/
 *.pyc
 .DS_Store
+
+# Generated recipe history (local; keep favorites elsewhere if you want them tracked)
+recipes/

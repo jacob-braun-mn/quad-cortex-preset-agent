@@ -1,0 +1,16 @@
+{
+  "preset_name": "BAD — routing & scenes",
+  "intended_output": "FRFR/monitors",
+  "topology": "parallel",
+  "blocks": [
+    { "n": 1, "row": 1, "col": 1, "block_type": "amp", "model": "Brit 2203", "capture": null,
+      "params": { "Gain": 7 }, "conf": "M", "why": "ok block" },
+    { "n": 2, "row": 1, "col": 1, "block_type": "drive", "model": "Green 808", "capture": null,
+      "params": { "Gain": 2 }, "conf": "M", "why": "slot overlap with block 1 (both R1C1)" },
+    { "n": 3, "row": 2, "col": 2, "block_type": "cab", "model": "412 Brit 60B V30 ’95", "capture": null,
+      "params": { "Mic": "SM57" }, "conf": "M", "why": "row 2 used but no splitter present" }
+  ],
+  "scenes": [ { "id": "Z", "name": "Bad scene id", "home": true, "on": [1], "off": [] } ],
+  "stomps": [ { "fs": 9, "target": "block 1 bypass", "purpose": "footswitch out of range" } ],
+  "captures_needed": [], "sources": [], "caveats": []
+}

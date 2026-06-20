@@ -1,0 +1,52 @@
+{
+  "preset_name": "Meteora Wall (Delson Rhythm)",
+  "target_tone": "Ultra-saturated nu-metal rhythm wall — dual Mesa+Marshall stack",
+  "source_request": "Meteora-era Linkin Park rhythm guitar",
+  "intended_output": "FRFR/monitors",
+  "instrument_assumed": "PRS dual-humbucker (DiMarzio D-Sonic bridge), Drop C#",
+  "coros_version": "4.0.0",
+  "topology": "parallel",
+  "blocks": [
+    { "n": 1, "row": 1, "col": 1, "block_type": "noise_gate", "model": "Simple Gate", "capture": null,
+      "params": { "Threshold": "-52 dB" }, "conf": "M", "why": "tame Drop C# palm-mute noise" },
+    { "n": 2, "row": 1, "col": 2, "block_type": "drive", "model": "Green 808", "capture": null,
+      "params": { "Gain": 1, "Tone": 6, "Level": 7 }, "conf": "M", "why": "TS boost to tighten both amps" },
+    { "n": 3, "row": 1, "col": 3, "block_type": "splitter", "model": null, "capture": null,
+      "params": { "Type": "Balance" }, "conf": "M", "why": "split to a second amp path" },
+    { "n": 4, "row": 1, "col": 4, "block_type": "amp", "model": "CA Duo Ch3 Modern", "capture": null,
+      "params": { "Gain": 7, "Bass": 6, "Middle": 4, "Treble": 6, "Presence": 6, "Master": 4 },
+      "conf": "H", "why": "Dual Rectifier Modern — core wall-of-sound" },
+    { "n": 5, "row": 1, "col": 5, "block_type": "cab", "model": "212 CA Recto V30 ’98", "capture": null,
+      "params": { "Mic": "SM57", "Distance": "low", "Low Cut": "90 Hz", "High Cut": "9 kHz" },
+      "conf": "M", "why": "Recto V30 cab for the Mesa path" },
+    { "n": 6, "row": 1, "col": 6, "block_type": "mixer", "model": null, "capture": null,
+      "params": { "Level A": 0, "Level B": -1 }, "conf": "M", "why": "blend the two amp paths" },
+    { "n": 7, "row": 1, "col": 7, "block_type": "eq", "model": "Parametric-8", "capture": null,
+      "params": { "Low Cut": "90 Hz", "Frequency": "450 Hz", "Gain": "-3 dB" },
+      "conf": "L", "why": "final de-mud of the blend" },
+    { "n": 8, "row": 2, "col": 4, "block_type": "amp", "model": "Brit 2203", "capture": null,
+      "params": { "Gain": 7, "Bass": 5, "Middle": 6, "Treble": 6, "Presence": 5, "Master": 4 },
+      "conf": "M", "why": "Marshall layer adds mid grind" },
+    { "n": 9, "row": 2, "col": 5, "block_type": "cab", "model": "412 Brit 60B V30 ’95", "capture": null,
+      "params": { "Mic": "SM57", "Distance": "low", "Low Cut": "95 Hz", "High Cut": "9.5 kHz" },
+      "conf": "M", "why": "Marshall 4x12 V30 for the Marshall path" }
+  ],
+  "split_mixer": "split after the boost (R1C3); mixer at R1C6 blends ~equal, Recto +1 dB",
+  "input": "Input 1; Input Gate engaged lightly",
+  "output": "Main L/R; level-match scenes by ear",
+  "scenes": [
+    { "id": "A", "name": "Rhythm", "home": true, "on": [1,2,3,4,5,6,7,8,9], "off": [], "changes": {} },
+    { "id": "B", "name": "Lead boost", "home": false, "on": [1,2,3,4,5,6,7,8,9], "off": [],
+      "changes": { "2": { "Level": 9 } } }
+  ],
+  "stomps": [
+    { "fs": 1, "target": "block 2 bypass", "purpose": "tightness boost in/out" },
+    { "fs": 2, "target": "scene A/B", "purpose": "rhythm to lead" }
+  ],
+  "captures_needed": ["none — stock models only"],
+  "sources": [
+    "https://equipboard.com/pros/brad-delson",
+    "https://www.premierguitar.com/videos/rig-rundown/linkin-park"
+  ],
+  "caveats": ["dual-amp preset — watch the CPU meter", "amp/cab values are starting points"]
+}

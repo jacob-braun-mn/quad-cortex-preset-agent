@@ -5,6 +5,12 @@ template; this file is the authoritative spec (rules per element + formatting co
 a fully worked example. Consistency is a feature: the format becomes muscle memory for fast
 on-device entry.
 
+**Built from validated JSON (§6.4).** Each recipe is first constructed as a JSON object
+(`references/recipe-schema.md`), checked by `scripts/validate_recipe.py` (model/param names exist,
+plugin ownership, grid legality, scenes/stomps), and the markdown below is rendered *from* that
+validated JSON — so the §1 grid map and §2 table can't drift apart, and no unverified model or
+parameter reaches the user.
+
 ## Contents
 - Canonical template (section order)
 - Rules for each element

@@ -1,0 +1,13 @@
+{
+  "preset_name": "BAD — unowned plugin device",
+  "intended_output": "direct/DAW",
+  "topology": "series",
+  "blocks": [
+    { "n": 1, "row": 1, "col": 1, "block_type": "amp", "model": "Brit 2203", "capture": null,
+      "params": { "Gain": 6 }, "conf": "M", "why": "ok stock amp" },
+    { "n": 2, "row": 1, "col": 2, "block_type": "compressor", "model": "Plini Comp", "capture": null,
+      "params": {}, "conf": "M", "why": "plugin device — requires Archetype: Plini X (not owned)" }
+  ],
+  "scenes": [ { "id": "A", "name": "Main", "home": true, "on": [1,2], "off": [] } ],
+  "stomps": [], "captures_needed": [], "sources": [], "caveats": []
+}

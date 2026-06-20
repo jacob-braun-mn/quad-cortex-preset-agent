@@ -1,0 +1,16 @@
+{
+  "preset_name": "BAD — models & params",
+  "intended_output": "FRFR/monitors",
+  "topology": "series",
+  "blocks": [
+    { "n": 1, "row": 1, "col": 1, "block_type": "amp", "model": "CA Duo Ch4 Insane", "capture": null,
+      "params": { "Gain": 7 }, "conf": "M", "why": "nonexistent model — should be flagged + suggested" },
+    { "n": 2, "row": 1, "col": 2, "block_type": "amp", "model": "Green 808", "capture": null,
+      "params": { "Gain": 5 }, "conf": "M", "why": "category mismatch: an overdrive in an amp slot" },
+    { "n": 3, "row": 1, "col": 3, "block_type": "cab", "model": "212 CA Recto V30 ’98", "capture": null,
+      "params": { "Sustain": 5 }, "conf": "M", "why": "invalid param: cabs have no Sustain" }
+  ],
+  "scenes": [ { "id": "A", "name": "Main", "home": true, "on": [1,2,3], "off": [] } ],
+  "stomps": [],
+  "captures_needed": [], "sources": [], "caveats": []
+}
