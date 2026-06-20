@@ -1,0 +1,29 @@
+# User-owned Neural DSP plugins
+# ------------------------------
+# Some Neural DSP plugins are compatible with the Quad Cortex: once you OWN the plugin and
+# authorize it on the device, it unlocks extra QC devices (amps, drives, comps, etc.). The
+# agent must only recommend a plugin-device if the user owns the required plugin — otherwise
+# it should flag the dependency or pick a stock alternative.
+#
+# This is the user-state record the agent maintains. Set `owned: true` for plugins you own.
+# Leave `false` if you don't own it or aren't sure (the agent will treat its devices as
+# unavailable unless you confirm). The agent updates this file as you tell it what you own.
+#
+# Neural DSP keeps adding QC compatibility, so this list can grow: re-run
+# `scripts/seed_models.py` to refresh data/qc_models.yaml -> `plugins`, then reconcile any
+# new entries into this file (Phase 2's reference-update tool will automate the reconcile).
+#
+# Cross-reference in data/qc_models.yaml:
+#   plugins         -> every QC-compatible plugin + how many devices it unlocks
+#   plugin_devices  -> the specific devices each plugin provides
+#
+# As of CorOS 4.0.0 (2026-06-19): 7 QC-compatible plugins unlocking 73 devices.
+
+owned_plugins:
+  - {name: "Archetype: Cory Wong X",   owned: false}   # unlocks 15 devices
+  - {name: "Archetype: Gojira X",      owned: false}   # unlocks 15 devices
+  - {name: "Archetype: Nolly X",       owned: false}   # unlocks 15 devices
+  - {name: "Archetype: Plini X",       owned: false}   # unlocks 11 devices
+  - {name: "Fortin Nameless Suite X",  owned: false}   # unlocks 7 devices
+  - {name: "Parallax X",               owned: false}   # unlocks 2 devices
+  - {name: "Soldano SLO-100 X",        owned: false}   # unlocks 8 devices

@@ -1,0 +1,208 @@
+# Quad Cortex block-type parameter schemas (CorOS 4.0.0)
+# Hand-authored; merged into data/qc_models.yaml by scripts/seed_models.py.
+#
+# Confidence (conf) and sourcing:
+#   H = enumerated in the official manual (cited in `source`) — trust verbatim.
+#   M = standard, well-established QC controls, but the CorOS 4.0.0 manual documents
+#       these blocks only by category + screenshots, not as a per-knob text list.
+#       Highly likely correct; verify exact label/range on-device or in Cortex Control.
+#   L = inferred — exact name, range, or applicability uncertain; confirm before trusting.
+#
+# Parameter entry shape: {name, unit?, range?, values?, default?, conf, note?}
+# Recipes must use the device's own control labels; where this file is unsure (M/L),
+# the agent should say so rather than presenting a value as authoritative.
+
+block_types:
+
+  amp:
+    category: AMP
+    description: Guitar and bass amplifier models. Knob layout varies by amp; the EQ
+      stack and gain/master are near-universal, advanced controls are model-specific.
+    source: "Standard QC amp controls. Manual confirms the AMP category and the
+      knob/dropdown/switch editor model (The Grid > Blocks; Parameter Editors), but does
+      not enumerate per-amp knobs — verify exact labels/ranges on-device."
+    common_parameters:
+      - {name: Gain,     range: [0, 10], conf: M, note: "input/preamp gain (drive)"}
+      - {name: Bass,     range: [0, 10], conf: M}
+      - {name: Middle,   range: [0, 10], conf: M, note: "may display as 'Mid' on some amps"}
+      - {name: Treble,   range: [0, 10], conf: M}
+      - {name: Presence, range: [0, 10], conf: M}
+      - {name: Master,   range: [0, 10], conf: M, note: "power-amp master volume"}
+      - {name: Level,    unit: dB, conf: M, note: "block output level / gain-staging trim"}
+    model_specific_parameters:
+      - {name: Depth,    range: [0, 10], conf: M, note: "low-end resonance; not on every amp"}
+      - {name: Sag,      range: [0, 10], conf: L, note: "power-supply sag; select amps"}
+      - {name: Bias,     conf: L, note: "power-tube bias; select amps"}
+      - {name: Bright,   type: switch, values: [ON, OFF], conf: L, note: "bright cap; select amps"}
+      - {name: Input,    type: dropdown, conf: L, note: "Hi/Lo input or input-tube voicing on some amps"}
+
+  cab:
+    category: CAB
+    description: Cabinet + microphone simulation. Full-screen editor; many cabs support
+      dual-mic (two mics blended/panned). Often paired after an AMP block.
+    source: "Manual confirms CAB category, selectable microphones, mono/stereo, and the
+      full-screen Cab editor (The Grid > Blocks; Parameter Editors). Exact knob ranges
+      not enumerated — verify on-device."
+    parameters:
+      - {name: Mic,      type: dropdown, conf: M, note: "microphone model"}
+      - {name: Distance, conf: M, note: "mic distance from the speaker"}
+      - {name: Position, conf: M, note: "mic position, cap edge <-> center"}
+      - {name: Level,    unit: dB, conf: M}
+      - {name: "Low Cut",  unit: Hz, conf: M, note: "high-pass"}
+      - {name: "High Cut", unit: Hz, conf: M, note: "low-pass"}
+      - {name: Phase,    type: switch, values: [ON, OFF], conf: L}
+    notes:
+      - "Dual-mic cabs expose a second mic with blend/pan and per-mic distance/position."
+
+  drive:
+    category: OVERDRIVE
+    description: Boost, overdrive, distortion, and fuzz pedals. Controls vary widely by
+      pedal; gain/tone/level is the common spine.
+    source: "Standard pedal controls; manual confirms the OVERDRIVE category only — verify
+      per-pedal labels on-device."
+    common_parameters:
+      - {name: Gain,  range: [0, 10], conf: M, note: "drive amount (a.k.a. Drive on some pedals)"}
+      - {name: Tone,  range: [0, 10], conf: M}
+      - {name: Level, range: [0, 10], conf: M, note: "output level (a.k.a. Volume/Output)"}
+    model_specific_parameters:
+      - {name: Bass,  range: [0, 10], conf: L, note: "select pedals"}
+      - {name: Treble, range: [0, 10], conf: L, note: "select pedals"}
+      - {name: Mix,   unit: "%", range: [0, 100], conf: L, note: "blend; select pedals"}
+      - {name: Mode,  type: dropdown, conf: L, note: "clipping/voicing mode; select pedals"}
+
+  delay:
+    category: DELAY
+    description: Digital, analog, and tape delays (mono/stereo). Time can be set in ms or
+      synced to tempo as a note division.
+    source: "Standard delay controls; manual confirms the DELAY category only — verify
+      per-model labels on-device."
+    common_parameters:
+      - {name: Time,     unit: ms, conf: M, note: "delay time; or note division when tempo-synced"}
+      - {name: Feedback, range: [0, 10], conf: M, note: "number of repeats (a.k.a. Repeats)"}
+      - {name: Mix,      unit: "%", range: [0, 100], conf: M, note: "dry/wet blend"}
+    model_specific_parameters:
+      - {name: Tone,       conf: L, note: "repeat tone / filtering"}
+      - {name: Modulation, conf: L, note: "modulated/analog/tape delays"}
+      - {name: Spread,     conf: L, note: "stereo width / ping-pong"}
+      - {name: Ducking,    conf: L, note: "select delays"}
+
+  reverb:
+    category: REVERB
+    description: Digital and analog reverbs (room/hall/plate/spring/ambient, etc.).
+    source: "Standard reverb controls; manual confirms the REVERB category only — verify
+      per-model labels on-device."
+    common_parameters:
+      - {name: Decay,    conf: M, note: "reverb time/length (a.k.a. Time)"}
+      - {name: Mix,      unit: "%", range: [0, 100], conf: M, note: "dry/wet blend"}
+      - {name: Predelay, unit: ms, conf: M}
+      - {name: Tone,     conf: M, note: "high/low damping or tone control"}
+    model_specific_parameters:
+      - {name: Modulation, conf: L}
+      - {name: Type,       type: dropdown, conf: L, note: "some reverbs select a mode"}
+
+  modulation:
+    category: MODULATION
+    description: Chorus, flanger, phaser, tremolo, rotary, vibrato, etc. Controls vary by
+      effect type.
+    source: "Standard modulation controls; manual confirms the MODULATION category only —
+      verify per-effect labels on-device."
+    common_parameters:
+      - {name: Rate,  conf: M, note: "speed; Hz or note division when synced (a.k.a. Speed)"}
+      - {name: Depth, range: [0, 10], conf: M}
+      - {name: Mix,   unit: "%", range: [0, 100], conf: M}
+    model_specific_parameters:
+      - {name: Feedback, conf: L, note: "flanger/phaser regeneration"}
+      - {name: Tone,     conf: L}
+      - {name: Stages,   type: dropdown, conf: L, note: "phaser stages"}
+
+  compressor:
+    category: COMPRESSOR
+    description: Dynamics control; mono, stereo, and side-chain (S/C) variants. Some are
+      studio-style (threshold/ratio), others pedal-style (sustain/level).
+    source: "Standard compressor controls; manual confirms the COMPRESSOR category and the
+      side-chain SOURCE/TRIGGER parameter (The Grid > Blocks > Side-Chaining). Per-model
+      knob sets vary — verify on-device."
+    studio_style_parameters:
+      - {name: Threshold, unit: dB, conf: M}
+      - {name: Ratio,     conf: M}
+      - {name: Attack,    unit: ms, conf: M}
+      - {name: Release,   unit: ms, conf: M}
+      - {name: Level,     unit: dB, conf: M, note: "make-up gain"}
+      - {name: Mix,       unit: "%", range: [0, 100], conf: L, note: "parallel/blend; select comps"}
+    pedal_style_parameters:
+      - {name: Sustain, range: [0, 10], conf: M, note: "pedal-style comps"}
+      - {name: Level,   range: [0, 10], conf: M}
+      - {name: Attack,  conf: L}
+      - {name: Tone,    conf: L}
+    side_chain:
+      - {name: "Source/Trigger", conf: H,
+         source: "manual: The Grid > Blocks > Side-Chaining Device Blocks",
+         note: "secondary control input; any earlier input/block on the Grid"}
+
+  noise_gate:
+    category: UTILITY / INPUT GATE
+    description: Noise reduction. Every assigned input has an Input Gate; standalone Gate
+      blocks are also available.
+    source: "Manual confirms the per-input Input Gate (with an extra Input Gain control)
+      under The Grid > Blocks > Input & Output Blocks. Exact gate knob labels not
+      enumerated — verify on-device."
+    parameters:
+      - {name: "Input Gain", unit: dB, conf: H,
+         source: "manual: The Grid > Blocks > Input & Output Blocks (Input Gate Control)",
+         note: "extra input-level control on the input gate"}
+      - {name: Threshold, unit: dB, conf: M, note: "gate opens above this level"}
+      - {name: Decay,     unit: ms, conf: L, note: "release/close time (a.k.a. Release)"}
+      - {name: Depth,     conf: L, note: "amount of attenuation when closed"}
+
+  eq:
+    category: EQ
+    description: Graphic and parametric equalizers, plus low/high cut.
+    source: "Standard EQ controls; manual confirms the EQ category only — verify per-model
+      band layout on-device."
+    parametric_parameters:
+      - {name: Frequency, unit: Hz, conf: M, note: "per band"}
+      - {name: Gain,      unit: dB, conf: M, note: "per band, cut/boost"}
+      - {name: Q,         conf: M, note: "per band bandwidth"}
+      - {name: "Low Cut",  unit: Hz, conf: M}
+      - {name: "High Cut", unit: Hz, conf: M}
+    graphic_parameters:
+      - {name: "Band gain", unit: dB, conf: M, note: "fixed-frequency bands, cut/boost each"}
+
+  # --- Routing / structural blocks (manual-enumerated, high confidence) ---
+
+  splitter:
+    category: UTILITY
+    description: Creates parallel paths (A/B) for multi-amp, wet/dry, or crossover splits.
+    source: "manual: The Grid > Blocks > Splitter & Mixer Blocks (Splitter Parameters)"
+    parameters:
+      - {name: Type,    type: dropdown, values: [Balance, "A/B", Crossover], conf: H}
+      - {name: Stereo,  type: switch, values: [ON, OFF], conf: H}
+      - {name: Balance, conf: H, note: "Balance type: distribution between paths A and B"}
+      - {name: "Level to A", conf: H, note: "A/B type"}
+      - {name: "Level to B", conf: H, note: "A/B type"}
+      - {name: Frequency, unit: Hz, conf: H, note: "Crossover type: split frequency"}
+      - {name: Mode,    conf: H, note: "Crossover type: swap band assignments"}
+      - {name: Mute,    type: switch, values: [ON, OFF], conf: H}
+
+  mixer:
+    category: UTILITY
+    description: Merges parallel paths (A/B) back together with level/pan/phase control.
+    source: "manual: The Grid > Blocks > Splitter & Mixer Blocks (Mixer Parameters)"
+    parameters:
+      - {name: "Level A", conf: H}
+      - {name: "Pan A",   conf: H}
+      - {name: "Level B", conf: H}
+      - {name: "Pan B",   conf: H}
+      - {name: Phase,     type: switch, values: [ON, OFF], conf: H, note: "inverts phase of Path B"}
+      - {name: "Mixer Level", conf: H, note: "overall mixer output level"}
+      - {name: Mute,      type: switch, values: [ON, OFF], conf: H}
+
+  lane_output:
+    category: OUTPUT
+    description: Per-output (lane) controls available on assigned output blocks.
+    source: "manual: The Grid > Blocks > Input & Output Blocks (Lane Output Control)"
+    parameters:
+      - {name: Volume, conf: H}
+      - {name: Pan,    conf: H}
+      - {name: Mute,   type: switch, values: [ON, OFF], conf: H}
+      - {name: Solo,   type: switch, values: [ON, OFF], conf: H}

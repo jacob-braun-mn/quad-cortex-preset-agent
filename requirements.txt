@@ -1,0 +1,6 @@
+# Build-time dependencies for the Phase 0 ingestion scripts (scripts/seed_*.py).
+# The device list and manual are Next.js pages whose data is embedded as JSON
+# (__NEXT_DATA__), so only an HTTP client and a YAML writer are needed — no HTML
+# table parsing (no pandas/lxml/bs4) and no pandoc.
+requests>=2.31
+PyYAML>=6.0
