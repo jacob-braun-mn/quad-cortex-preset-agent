@@ -98,10 +98,11 @@ an Init/empty preset (list only changes from default).
 
 ### 5b. Serialize to JSON + validate
 Build the recipe as JSON per `references/recipe-schema.md` and write it to `recipes/<slug>.json`
-(create `recipes/` if needed). From the skill directory, run it with the bundled venv (PyYAML is
-there): `.venv/bin/python scripts/validate_recipe.py recipes/<slug>.json` — it checks
-model/capture names, parameter names, plugin ownership, grid legality, and scenes/stomps against
-the data files. **Fix any ❌ errors and re-run until it passes** (⚠ warnings are fine —
+(create `recipes/` if needed). Run the validator on it: in **Claude Code** use the bundled venv
+(`.venv/bin/python scripts/validate_recipe.py recipes/<slug>.json`); in the **Claude app sandbox**
+use `python3 scripts/validate_recipe.py recipes/<slug>.json` (it needs PyYAML — `pip install pyyaml`
+if missing; it says so). It checks model/capture names, parameter names, plugin ownership, grid
+legality, and scenes/stomps against the data files. **Fix any ❌ errors and re-run until it passes** (⚠ warnings are fine —
 they flag M/L-confidence values to verify). Never present a recipe that hasn't validated.
 
 ### 6. Render the §6 recipe (from the validated JSON)

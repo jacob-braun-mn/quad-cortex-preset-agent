@@ -5,3 +5,6 @@ __pycache__/
 
 # Generated recipe history (local; keep favorites elsewhere if you want them tracked)
 recipes/
+
+# Build output (the uploadable skill ZIP)
+dist/
