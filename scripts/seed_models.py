@@ -82,7 +82,8 @@ def load_block_types() -> dict:
     return {}
 
 
-def main() -> None:
+def build_doc(coros_version: str = COROS_VERSION) -> dict:
+    """Fetch the live device list and assemble the qc_models.yaml document (no file writes)."""
     props = fetch_page_props(DEVICE_LIST_URL)
 
     # --- stock models, grouped (skip factory-capture group) ---
@@ -124,7 +125,7 @@ def main() -> None:
     n_models = sum(len(v) for v in models.values())
     n_caps = len(capture_v1) + len(capture_v2)
     meta = {
-        "coros_version": COROS_VERSION,
+        "coros_version": coros_version,
         "generated": datetime.date.today().isoformat(),
         "sources": {
             "device_list": DEVICE_LIST_URL,
@@ -172,23 +173,33 @@ def main() -> None:
         "plugin_devices": plugin_devices,
     }
 
-    OUT.parent.mkdir(parents=True, exist_ok=True)
+    return doc
+
+
+def write_doc(doc: dict, out: pathlib.Path = OUT) -> None:
+    """Write the assembled doc to qc_models.yaml with the generated-file header."""
+    out.parent.mkdir(parents=True, exist_ok=True)
     header = (
         "# Quad Cortex model knowledge base — CorOS %s\n"
         "# AUTO-GENERATED catalog (models / factory_captures / plugin_devices) via\n"
         "#   scripts/seed_models.py — do not hand-edit those sections.\n"
         "# block_types is hand-authored in data/block_types.yaml and merged in here.\n"
-        % COROS_VERSION
+        % doc["meta"]["coros_version"]
     )
-    with OUT.open("w", encoding="utf-8") as f:
+    with out.open("w", encoding="utf-8") as f:
         f.write(header)
         yaml.safe_dump(doc, f, sort_keys=False, allow_unicode=True, width=100)
 
+
+def main() -> None:
+    doc = build_doc()
+    write_doc(doc)
+    c = doc["meta"]["counts"]
     print(f"Wrote {OUT}")
-    print(f"  stock models: {n_models} across {len(models)} categories")
-    print(f"  factory captures: v1={len(capture_v1)} v2={len(capture_v2)} (total {n_caps})")
-    print(f"  plugins: {len(plugins)} | plugin devices: {len(plugin_devices)}")
-    print(f"  block_type schemas: {len(block_types)}")
+    print(f"  stock models: {c['stock_models']} across {len(doc['models'])} categories")
+    print(f"  factory captures: v1={c['factory_captures']['v1']} v2={c['factory_captures']['v2']}")
+    print(f"  plugins: {c['plugins']} | plugin devices: {c['plugin_devices']}")
+    print(f"  block_type schemas: {c['block_type_schemas']}")
 
 
 if __name__ == "__main__":

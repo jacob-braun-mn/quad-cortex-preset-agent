@@ -12,6 +12,8 @@ user what to tune by ear.
 - EQ heuristics
 - Pickups & tuning implications
 - Scenes & stomp conventions
+- DSP / CPU budget
+- Refinement vocabulary
 - Using the data files (confidence, captures, plugins)
 
 ---
@@ -45,6 +47,10 @@ When the cab is OFF (real cab), still recommend the amp + any pre-amp drives, an
 real cab choice matters. A studio/IR-grade match may warrant the `IR loader` or a capture.
 
 ## Gain staging
+
+> **Modeler/capture gain staging** — input level (start ~0 dB; a hot input makes models distort
+> early), unity-gain blocks + output headroom, less gain than a real amp, and capture handling —
+> is its own topic: see `digital-dialing.md`.
 
 - Set **amp Gain** for the role, then use a **boost in front** (low gain, level up) to tighten
   rather than piling on amp gain — keeps high-gain rhythms articulate.
@@ -106,6 +112,30 @@ Behavior:
 - Offer a **lighter fallback** — single amp instead of dual, one reverb, or a capture in place of
   amp + cab — so there's a path if it won't fit.
 - Never silently assume it fits; flag the risk honestly (this is a heuristic, not a measurement).
+
+## Refinement vocabulary
+
+Map a natural-language tweak to concrete moves on an existing recipe. Nudge a couple of steps at a
+time, re-validate, and tell the user the diff. These are directions, not fixed amounts.
+
+| Request | Moves |
+|---------|-------|
+| **darker** | Treble ↓, Presence ↓, cab High Cut ↓ (e.g. 9k→7k); drive Tone ↓ |
+| **brighter** | Treble ↑, Presence ↑, cab High Cut ↑; drive Tone ↑ |
+| **more gain / saturated** | amp Gain ↑ and/or add/push a boost in front; Master ↑ for feel |
+| **less gain / cleaner** | amp Gain ↓; reduce or bypass the boost |
+| **more midrange bite / cuts better** | Middle ↑; reduce any mid-scoop; slight EQ bump ~1–2.5 kHz |
+| **scooped / less honky** | Middle ↓; EQ cut ~400–800 Hz |
+| **tighter / less flubby** | Low Cut ↑ (e.g. 80→100 Hz); add/push the boost; Gain ↓ slightly |
+| **thicker / fuller** | Low Cut ↓; low-mids ~200–400 Hz ↑; Bass ↑ |
+| **thinner** | Bass ↓; Low Cut ↑ |
+| **more ambient / bigger** | reverb Mix/Decay ↑; add/lengthen delay; consider a wet/dry split |
+| **drier** | reverb Mix/Decay ↓; delay Mix ↓ |
+| **warmer** | Treble ↓ slightly; low-mids ↑; High Cut ↓ |
+| **fix harsh/fizzy** | cab High Cut ↓; Presence ↓; narrow EQ cut ~3–4 kHz |
+
+Respect confidence and range: these shift the recipe's starting points (the user still tunes by
+ear). If a move would exceed a control's range or fight the role, say so rather than forcing it.
 
 ## Using the data files (confidence, captures, plugins)
 

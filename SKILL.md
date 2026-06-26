@@ -20,7 +20,8 @@ Reference basis: **CorOS 4.0.0** (see `references/qc-manual/SOURCE.md`).
 | `data/block_types.yaml` | Per-block parameter schemas + `conf` marks (also merged into qc_models.yaml). |
 | `data/user_plugins.yaml` | Which Neural DSP plugins the user owns. **Check before recommending any `plugin_devices`.** |
 | `references/gear-mapping.md` | QC naming conventions (Brit→Marshall, CA→Mesa, US→Fender…), amp families, common gear→model tables, substitution guidance. |
-| `references/tone-design.md` | Gain staging, role-based EQ, chain order, the cab on/off decision, scene/stomp conventions, DSP budget. |
+| `references/tone-design.md` | Gain staging, role-based EQ, chain order, the cab on/off decision, scene/stomp conventions, DSP budget, refinement vocabulary. |
+| `references/digital-dialing.md` | Modeler/capture dialing-in best practices: input level & digital clipping, unity-gain + output headroom, less-gain-than-a-real-amp, fizz high-cut, capture handling (V1/V2, no double cabs). |
 | `references/qc-ui-routing.md` | The QC interface + routing model: the 4×8 grid, splitter/mixer row pairing (R1↔2, R3↔4), I/O options, footswitch modes, common topologies. Use for routing + the §1 grid map. |
 | `references/output-format.md` | Full output spec (rules per element + formatting), the §1 grid-map notation, and a worked example. |
 | `references/recipe-schema.md` | The recipe JSON contract — the agent builds this, validates it with `scripts/validate_recipe.py`, then renders the markdown from it. |
@@ -87,8 +88,12 @@ use a parameter the schema/manual doesn't support.
 ### 5. Design the chain + parameters
 Apply `references/tone-design.md`: canonical chain order, boost-in-front gain staging, role-based
 EQ, the cab decision, time/mod placement, scenes (A rhythm / B lead boost / C clean-ambient) and
-stomp assignments. Mind the **DSP budget** — flag heavy/dual-amp presets and offer a lighter
-fallback (see tone-design.md). Set headline parameters per block with a confidence mark. Build everything from
+stomp assignments. Apply **`references/digital-dialing.md`** modeler practice: input ≈ 0 dB (a hot
+input makes models distort early), **less gain than the real amp**, high-cut the cab (~8–10 kHz) for
+fizz, keep blocks near unity with output headroom, and handle captures correctly (no double cabs;
+change a capture's gain with a drive in front). Mind the **DSP budget** — flag heavy/dual-amp presets
+and offer a lighter fallback (see tone-design.md). Set headline parameters per block with a
+confidence mark. Build everything from
 an Init/empty preset (list only changes from default).
 
 ### 5b. Serialize to JSON + validate
@@ -170,7 +175,31 @@ Flow: <one line> · Legend: 1 <model> · 2 <model> · ...
   `conf` marks.
 - **Assume-and-state** instrument details; research named players' pickups/tuning; never stall.
 - **Cab decision** follows rig/output (default FRFR → cab ON).
+- **Digital practice** (`references/digital-dialing.md`): input ≈ 0 dB, less gain than a real amp,
+  cab high-cut for fizz, near-unity blocks + output headroom, don't double-cab a capture.
 - **Plugin ownership**: check `data/user_plugins.yaml` before recommending any plugin device.
 - **Confidence** H/M/L on every block; **sources** with links; **captures** always sourced;
   **caveats** honest.
 - The agent designs; on-device building is manual (v1). Optimize the recipe for fast entry.
+
+## Refining an existing recipe
+
+When the user asks to tweak a preset you already made ("make it darker", "less gain", "more
+midrange bite", "tighter", "more ambient"):
+1. Load the recipe JSON from `recipes/` (the most recent, or the one the user names).
+2. Translate the request into parameter/block moves using the **Refinement vocabulary** in
+   `references/tone-design.md`.
+3. Apply the changes to the JSON, re-validate (step 5b), and re-render the §6 markdown.
+4. Lead with a one-line **diff** of what changed (e.g. *"Treble 6→4, cab High Cut 9k→7k → darker"*),
+   then the updated recipe.
+
+## Maintenance — keep the reference current
+
+When Neural DSP ships a CorOS update, refresh the knowledge base (report-then-confirm). From the
+skill directory, with the bundled venv:
+- `.venv/bin/python scripts/update_reference.py --check` — is a newer CorOS out?
+- `.venv/bin/python scripts/update_reference.py` — show what changed (writes nothing).
+- `.venv/bin/python scripts/update_reference.py --apply` — apply it: updates `qc_models.yaml`, the
+  manual, `SOURCE.md`, and `CHANGELOG.md`, and reconciles `data/user_plugins.yaml` (new plugins
+  added as unowned; existing ownership preserved). It never edits curated files
+  (`gear-mapping.md`, `block_types.yaml`) — review those where the report flags new gear, then commit.
